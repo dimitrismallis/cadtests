@@ -675,28 +675,57 @@
       background-color: #f5f5f5 !important;
     }
 
-    /* Teaser: the zoomed version sits on top and fades in while the button is hovered or pressed. */
-    .teaser { position: relative; }
-    .teaser-img { width: 100%; display: block; }
+    /* Teaser: two panels, each a window onto one half of the same image.
+       --x0 and --w are where the window starts and how wide it is, in % of the full image width.
+       Side by side the windows meet at 48.7% (a blank column), so the figure looks like the whole image. */
+    .teaser { position: relative; display: flex; align-items: flex-start; }
+    .teaser-panel.is-left { --x0: 0; --w: 48.7; --label-x: 54.4%; }
+    .teaser-panel.is-right { --x0: 48.7; --w: 51.3; --label-x: 43.5%; }
+    .teaser-panel { flex: 0 0 calc(var(--w) * 1%); min-width: 0; }
+    .teaser-crop { position: relative; }
+    .teaser-window { overflow: hidden; }
+    .teaser-img {
+      display: block;
+      max-width: none;
+      width: calc(100% * 100 / var(--w));
+      margin-left: calc(-100% * var(--x0) / var(--w));
+    }
+    /* The zoomed version sits on top and fades in while the button is hovered or pressed.
+       It shows only the close-up's part of the image (46% to 94.2% across, 24% to 64.5% down),
+       which may reach a little past the panel's window. */
     .teaser-zoom {
       position: absolute;
-      inset: 0;
+      top: 24%;
+      height: 40.5%;
+      left: calc((46 - var(--x0)) / var(--w) * 100%);
+      width: calc(48.2 / var(--w) * 100%);
+      overflow: hidden;
+      /* Left of 48.2% only the top of the close-up is needed; below that the left example's boxes would show. */
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 4.6% 100%, 4.6% 54.3%, 0 54.3%);
       opacity: 0;
       transition: opacity 0.25s ease;
       pointer-events: none;
     }
+    .teaser-zoom img {
+      position: absolute;
+      max-width: none;
+      width: calc(100% * 100 / 48.2);
+      left: calc(-100% * 46 / 48.2);
+      top: calc(-100% * 24 / 40.5);
+    }
     .teaser.is-zoomed .teaser-zoom { opacity: 1; }
-    /* Labels centred over the two examples in the teaser (left one at ~26.5%, right one at ~71%). */
-    .teaser-labels {
+    /* One label centred over each example. */
+    .teaser-label-row {
       position: relative;
       z-index: 1;
       height: 1.9rem;
-      /* The image starts with white space; tuck it up under the labels. */
+      /* The image starts with white space; tuck it up under the label. */
       margin-bottom: -1rem;
     }
     .teaser-label {
       position: absolute;
       top: 0;
+      left: var(--label-x);
       transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
@@ -707,10 +736,10 @@
       white-space: nowrap;
       border: 1.5px solid #363636;
       border-radius: 999px;
+      background-color: rgb(246, 246, 255);
+      color: #363636;
     }
-    .teaser-label { background-color: rgb(246, 246, 255); color: #363636; }
-    .teaser-label.is-left { left: 26.5%; }
-    .teaser-label.is-right { left: 71%; }
+    .when-stacked { display: none; }
     /* The caption heads the figure, set apart from the TL;DR text by space and a short rule. */
     .teaser-caption {
       margin-top: 2.5rem;
@@ -726,13 +755,6 @@
       background-color: #dbdbdb;
     }
     .teaser-caption strong { color: #363636; }
-    @media screen and (max-width: 768px) {
-      .teaser-labels { height: 1.4rem; margin-bottom: -0.35rem; }
-      .teaser-label { font-size: 0.65rem; padding: 0.1rem 0.5rem; gap: 0.15rem; border-width: 1px; }
-      .teaser-label .icon { width: 0.9rem; height: 0.9rem; }
-      .teaser-caption { margin-top: 1.5rem; }
-      .teaser-caption::before { margin-bottom: 1.75rem; }
-    }
     .teaser-zoom-btn {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -752,9 +774,9 @@
       transition: opacity 0.25s ease;
       animation: teaser-pulse 2s ease-out infinite;
     }
-    /* Round icons beside where the slit meets the hole, on each block. */
-    .teaser-zoom-btn.is-generated { left: 60%; top: 33.5%; }
-    .teaser-zoom-btn.is-reference { left: 86.5%; top: 31.5%; }
+    /* Round icons beside where the slit meets the hole, on each block (at 60% and 86.5% of the full image). */
+    .teaser-zoom-btn.is-generated { left: calc((60 - var(--x0)) / var(--w) * 100%); top: 33.5%; }
+    .teaser-zoom-btn.is-reference { left: calc((86.5 - var(--x0)) / var(--w) * 100%); top: 31.5%; }
     /* Out of the way while the close-up shows; it keeps the hover so the close-up stays. */
     .teaser.is-zoomed .teaser-zoom-btn { opacity: 0; animation: none; }
     @keyframes teaser-pulse {
@@ -762,8 +784,20 @@
       70% { box-shadow: 0 0 0 10px rgba(54, 54, 54, 0); }
       100% { box-shadow: 0 0 0 0 rgba(54, 54, 54, 0); }
     }
+    /* Phones and small tablets: one example per row, each cropped to its content and shown at full width. */
     @media screen and (max-width: 768px) {
-      .teaser-zoom-btn { width: 1.25rem; height: 1.25rem; font-size: 0.55rem; border-width: 1.5px; }
+      .teaser { flex-direction: column; align-items: center; }
+      .teaser-panel { flex: none; width: 100%; max-width: 30rem; }
+      .teaser-panel.is-left { --x0: 4.1; --w: 45; --label-x: 50%; }
+      .teaser-panel.is-right { --x0: 48.2; --w: 45; --label-x: 50%; }
+      .teaser-label-row { height: 1.7rem; margin-bottom: -0.5rem; }
+      .teaser-label { font-size: 0.8rem; padding: 0.1rem 0.6rem; gap: 0.2rem; border-width: 1px; }
+      .teaser-label .icon { width: 1rem; height: 1rem; }
+      .teaser-zoom-btn { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; border-width: 1.5px; }
+      .when-wide { display: none; }
+      .when-stacked { display: inline; }
+      .teaser-caption { margin-top: 1.5rem; }
+      .teaser-caption::before { margin-bottom: 1.75rem; }
     }
   </style>
 </head>
@@ -945,30 +979,50 @@
       <div class="columns is-centered">
         <div class="column is-full-width">
           <p class="teaser-caption has-text-centered">
-            <span class="cad-mono">CADTests</span> can account for <strong>ambiguous design prompts</strong> (left)
-            and identify <strong>subtle structural errors</strong> (right).
+            <span class="cad-mono">CADTests</span> can account for <strong>ambiguous design prompts</strong>
+            <span class="when-wide">(left)</span><span class="when-stacked">(top)</span>
+            and identify <strong>subtle structural errors</strong>
+            <span class="when-wide">(right)</span><span class="when-stacked">(bottom)</span>.
           </p>
-          <!-- One label over each half of the teaser. -->
-          <div class="teaser-labels">
-            <span class="teaser-label is-left">
-              <span class="icon"><i class="fas fa-shuffle"></i></span>
-              <span>Ambiguous prompt</span>
-            </span>
-            <span class="teaser-label is-right">
-              <span class="icon"><i class="fas fa-triangle-exclamation"></i></span>
-              <span>Subtle structural error</span>
-            </span>
-          </div>
-          <!-- Hovering (or tapping) the button swaps in the version with the slit zoomed in. -->
+          <!-- Each panel crops one case out of the same teaser image: side by side on wide screens, stacked on phones.
+               Hovering (or tapping) a zoom button swaps in the version with the slit zoomed in. -->
           <div id="teaser" class="teaser">
-            <img src="./static/images/teaser.svg" alt="CADTests on two generated models: one deviates from the reference but passes, one is close to it but fails" class="teaser-img">
-            <img src="./static/images/teaser_zoom.svg" alt="Close-up showing the slit is not cut all the way through" class="teaser-img teaser-zoom" aria-hidden="true">
-            <button type="button" class="teaser-zoom-btn is-generated" aria-label="Zoom in where the slit meets the hole (generated)" aria-pressed="false">
-              <span class="icon is-small"><i class="fas fa-magnifying-glass-plus"></i></span>
-            </button>
-            <button type="button" class="teaser-zoom-btn is-reference" aria-label="Zoom in where the slit meets the hole (reference)" aria-pressed="false">
-              <span class="icon is-small"><i class="fas fa-magnifying-glass-plus"></i></span>
-            </button>
+            <div class="teaser-panel is-left">
+              <div class="teaser-label-row">
+                <span class="teaser-label">
+                  <span class="icon"><i class="fas fa-shuffle"></i></span>
+                  <span>Ambiguous prompt</span>
+                </span>
+              </div>
+              <div class="teaser-crop">
+                <div class="teaser-window">
+                  <img src="./static/images/teaser.svg" alt="CADTests on an ambiguous prompt: the generated model deviates from the reference but passes all tests" class="teaser-img">
+                </div>
+              </div>
+            </div>
+            <div class="teaser-panel is-right">
+              <div class="teaser-label-row">
+                <span class="teaser-label">
+                  <span class="icon"><i class="fas fa-triangle-exclamation"></i></span>
+                  <span>Subtle structural error</span>
+                </span>
+              </div>
+              <div class="teaser-crop">
+                <div class="teaser-window">
+                  <img src="./static/images/teaser.svg" alt="CADTests on a subtle structural error: the generated model is close to the reference but fails a test" class="teaser-img">
+                </div>
+                <!-- The close-up reaches a little past this panel's window, so it gets a window of its own. -->
+                <div class="teaser-zoom">
+                  <img src="./static/images/teaser_zoom.svg" alt="Close-up showing the slit is not cut all the way through" aria-hidden="true">
+                </div>
+                <button type="button" class="teaser-zoom-btn is-generated" aria-label="Zoom in where the slit meets the hole (generated)" aria-pressed="false">
+                  <span class="icon is-small"><i class="fas fa-magnifying-glass-plus"></i></span>
+                </button>
+                <button type="button" class="teaser-zoom-btn is-reference" aria-label="Zoom in where the slit meets the hole (reference)" aria-pressed="false">
+                  <span class="icon is-small"><i class="fas fa-magnifying-glass-plus"></i></span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

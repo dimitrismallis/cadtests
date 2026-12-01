@@ -7,9 +7,16 @@ html {
     color: #000;
 }
 
+/* Wrap the title buttons onto new rows with even spacing instead of overlapping. */
+.publication-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 8px;
+}
+
 .link-block {
-    margin-top: 5px;
-    margin-bottom: 5px;
+    margin: 0;
 }
 
 .publication-title {
