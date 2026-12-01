@@ -16,7 +16,11 @@ document.addEventListener('DOMContentLoaded', function() {
   const counter = document.getElementById('cadtests-counter');
   const summary = document.getElementById('cadtests-summary');
   const total = example.tests.length;
-  const isNarrow = window.matchMedia('(max-width: 768px)').matches;
+  const narrowQuery = window.matchMedia('(max-width: 768px)');
+  const isNarrow = narrowQuery.matches;
+  // The two modes build different layouts (desktop sets a tall pinned track), so crossing
+  // the breakpoint, by rotating a phone or resizing the window, starts over in the right one.
+  narrowQuery.addEventListener('change', () => location.reload());
 
   document.getElementById('cadtests-prompt').textContent = example.prompt;
 
@@ -40,6 +44,10 @@ document.addEventListener('DOMContentLoaded', function() {
     card.querySelector('.cadtest-log').textContent = test.log;
     list.appendChild(card);
   });
+
+  // The closing note follows the last card, so it is the last thing to scroll into view.
+  const endNote = document.getElementById('cadtests-end-note');
+  if (endNote) list.appendChild(endNote);
 
   if (window.hljs) {
     list.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
@@ -140,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function measure() {
     tops = cards.map(c => c.offsetTop);
-    const last = cards[total - 1];
+    const last = endNote || cards[total - 1];
     const maxOffset = Math.max(0, last.offsetTop + last.offsetHeight - testWindow.clientHeight + 8);
     startY = Math.round(testWindow.clientHeight * 0.6);
     travel = startY + maxOffset;

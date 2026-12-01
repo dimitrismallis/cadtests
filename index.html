@@ -36,6 +36,7 @@
   <script defer src="./static/js/stl_viewer.js"></script>
   <script defer src="./static/js/section_nav.js"></script>
   <script defer src="./static/js/frame_scroller.js"></script>
+  <script defer src="./static/js/demo_embed.js"></script>
   <script>
     // Copy the BibTeX entry to the clipboard.
     document.addEventListener('DOMContentLoaded', function() {
@@ -47,6 +48,38 @@
           button.querySelector('span:last-child').textContent = 'Copied';
           setTimeout(function() { button.querySelector('span:last-child').textContent = 'Copy'; }, 1500);
         });
+      });
+    });
+
+    // Teaser zoom: hover shows the close-up of the slit; a click or tap pins it until the next one.
+    document.addEventListener('DOMContentLoaded', function() {
+      const teaser = document.getElementById('teaser');
+      if (!teaser) return;
+      // One button per model; both show the same close-up.
+      const buttons = Array.from(teaser.querySelectorAll('.teaser-zoom-btn'));
+      let pinned = false;
+      const show = on => teaser.classList.toggle('is-zoomed', on || pinned);
+      const pin = on => {
+        pinned = on;
+        buttons.forEach(b => b.setAttribute('aria-pressed', on));
+      };
+      buttons.forEach(function(button) {
+        button.addEventListener('mouseenter', () => show(true));
+        button.addEventListener('mouseleave', () => show(false));
+        button.addEventListener('focus', () => show(true));
+        button.addEventListener('blur', () => { pin(false); show(false); });
+        button.addEventListener('click', function(e) {
+          pin(!pinned);
+          // Touch leaves :hover stuck on, so only a mouse keeps the close-up up after unpinning.
+          show(pinned || (e.pointerType === 'mouse' && button.matches(':hover')));
+        });
+      });
+      // Tapping anywhere else on the teaser closes a pinned close-up.
+      teaser.addEventListener('click', function(e) {
+        if (pinned && !buttons.some(b => b.contains(e.target))) {
+          pin(false);
+          show(false);
+        }
       });
     });
   </script>
@@ -84,7 +117,7 @@
       height: 100%;
       padding: 1.5rem;
       border-radius: 12px;
-      background-color: rgb(246, 246, 255);
+      background-color: #fff;
       border: 1px solid rgb(225, 225, 245);
       text-align: center;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -92,18 +125,6 @@
     .advantage-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 8px 20px rgba(60, 60, 140, 0.12);
-    }
-    .advantage-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 3rem;
-      height: 3rem;
-      border-radius: 50%;
-      background-color: #363636;
-      color: #fff;
-      font-size: 1.25rem;
-      margin-bottom: 0.75rem;
     }
     .advantage-card h4 {
       font-family: 'Google Sans', 'Noto Sans', 'Castoro', serif;
@@ -159,6 +180,25 @@
     }
     .cadtests-model:active { cursor: grabbing; }
     .cadtests-model canvas { display: block; }
+    .cadtests-end-note {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #4a4a4a;
+    }
+    .cadtests-model-note {
+      text-align: left;
+      font-size: 0.85rem;
+      color: #4a4a4a;
+      margin-bottom: 1rem;
+    }
+    .cadtests-model-note code {
+      font-size: 0.85rem;
+      color: #363636;
+      background-color: #f0f0f5;
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
     .cadtests-counter {
       text-align: center;
       font-size: 0.9rem;
@@ -288,9 +328,13 @@
     }
     /* The scroll-animated sections pad outside their tracks, so pinning is unaffected. */
     #cadtests-demo,
-    #framework {
+    #framework,
+    #feedback {
       padding: 3rem 0;
     }
+    /* The NeurIPS note and the TL;DR belong together, so they sit closer. */
+    #neurips { padding-bottom: 2rem; }
+    #tldr { padding-top: 2.5rem; }
     @media (max-width: 768px) {
       .section {
         padding-top: 3rem;
@@ -298,6 +342,8 @@
       }
       /* Unpinned on phones, so this section needs its own side padding. */
       #cadtests-demo { padding: 2rem 1.5rem; }
+      #neurips { padding-bottom: 1.5rem; }
+      #tldr { padding-top: 1.75rem; }
     }
 
     /* Sticky section navigation */
@@ -330,6 +376,11 @@
       white-space: nowrap;
       color: #7a7a7a;
     }
+    /* Tighter than Bulma's default so every link fits on a laptop-width bar. */
+    a.navbar-item.section-link {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
     a.navbar-item.section-link:focus:not(:hover) {
       color: #7a7a7a;
       background-color: transparent;
@@ -360,9 +411,45 @@
     .framework-stack {
       position: relative;
       aspect-ratio: 2400 / 1548;
-      /* As wide as possible while the whole diagram still fits under the top bar. */
-      width: min(100%, calc((100vh - 12rem) * 2400 / 1548));
+      /* As wide as possible while the diagram and its caption still fit under the top bar. */
+      width: min(100%, calc((100vh - 17rem) * 2400 / 1548));
       margin: 0 auto;
+    }
+    /* The feedback frames are wider; the height set aside covers the intro sentence and caption. */
+    .framework-stack.is-feedback {
+      aspect-ratio: 2000 / 834;
+      width: min(100%, calc((100vh - 20rem) * 2000 / 834));
+    }
+    .framework-intro {
+      max-width: 52rem;
+      margin: -0.75rem auto 1rem;
+      text-align: center;
+    }
+    /* All captions share one grid cell, so the box keeps the height of the longest and never jumps. */
+    .framework-captions {
+      display: grid;
+      max-width: 52rem;
+      margin: 1rem auto 0;
+    }
+    .framework-caption {
+      grid-area: 1 / 1;
+      text-align: center;
+      font-size: 1rem;
+      color: #4a4a4a;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .framework-caption.is-active { opacity: 1; }
+    .framework-step {
+      display: inline-block;
+      margin-right: 0.35rem;
+      padding: 0.05rem 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      background-color: #363636;
+      border-radius: 999px;
+      vertical-align: 0.1em;
     }
     .framework-frame {
       position: absolute;
@@ -452,26 +539,77 @@
     /* Interactive demo */
     .demo-caption {
       max-width: 48rem;
-      margin: 0 auto 1.5rem;
+      margin: 0 auto 0.75rem;
       text-align: center;
       color: #4a4a4a;
+    }
+    .demo-badge {
+      display: inline-block;
+      margin-left: 0.3rem;
+      padding: 0 0.45rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #fff;
+      background-color: #363636;
+      border-radius: 999px;
+      vertical-align: 0.1em;
+    }
+    a.demo-badge:hover { color: #fff; background-color: #000; }
+    .demo-caption .demo-badge { margin-left: 0; }
+    .demo-runs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .demo-runs code {
+      font-size: 0.8rem;
+      color: #4a4a8a;
+      background-color: rgb(240, 240, 250);
+    }
+    .demo-runs li {
+      padding: 0.25rem 0.85rem;
+      border: 1px solid rgb(225, 225, 245);
+      border-radius: 999px;
+      background-color: rgb(246, 246, 255);
     }
     .demo-frame {
       border-radius: 12px;
       border: 1px solid rgb(225, 225, 245);
       box-shadow: 0 4px 14px rgba(60, 60, 140, 0.08);
       overflow: hidden;
-      /* Tall enough to use the viewer, but leaves the top bar and some page visible. */
-      height: max(560px, calc(100vh - 10rem));
+      /* The whole screen below the top bar, so the viewer is seen at once without scrolling the page. */
+      height: max(560px, calc(100vh - 5rem));
     }
+    /* demo_embed.js sizes the iframe larger than the frame and zooms it down to fit. */
     .demo-frame iframe {
       display: block;
       width: 100%;
       height: 100%;
       border: 0;
+      transform-origin: 0 0;
     }
     .demo-open {
       margin-top: 1rem;
+    }
+    /* Phones get a preview and a link instead of the embedded viewer. */
+    .demo-mobile { display: none; }
+    @media screen and (max-width: 768px) {
+      .demo-frame, .demo-open { display: none; }
+      .demo-mobile { display: block; text-align: center; }
+      .demo-mobile img {
+        display: block;
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgb(225, 225, 245);
+        box-shadow: 0 4px 14px rgba(60, 60, 140, 0.08);
+      }
+      .demo-mobile p {
+        margin: 1rem 0;
+        color: #4a4a4a;
+      }
     }
 
     /* BibTeX */
@@ -520,6 +658,97 @@
     .navbar-dropdown .navbar-item:hover {
       background-color: #f5f5f5 !important;
     }
+
+    /* Teaser: the zoomed version sits on top and fades in while the button is hovered or pressed. */
+    .teaser { position: relative; }
+    .teaser-img { width: 100%; display: block; }
+    .teaser-zoom {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .teaser.is-zoomed .teaser-zoom { opacity: 1; }
+    /* Labels centred over the two examples in the teaser (left one at ~26.5%, right one at ~71%). */
+    .teaser-labels {
+      position: relative;
+      z-index: 1;
+      height: 1.9rem;
+      /* The image starts with white space; tuck it up under the labels. */
+      margin-bottom: -1rem;
+    }
+    .teaser-label {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1.5px solid #363636;
+      border-radius: 999px;
+    }
+    .teaser-label { background-color: rgb(246, 246, 255); color: #363636; }
+    .teaser-label.is-left { left: 26.5%; }
+    .teaser-label.is-right { left: 71%; }
+    /* The caption heads the figure, set apart from the TL;DR text by space and a short rule. */
+    .teaser-caption {
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem; /* same as the TL;DR text above */
+    }
+    .teaser-caption::before {
+      content: '';
+      display: block;
+      width: 4rem;
+      height: 2px;
+      margin: 0 auto 2.5rem;
+      background-color: #dbdbdb;
+    }
+    .teaser-caption strong { color: #363636; }
+    @media screen and (max-width: 768px) {
+      .teaser-labels { height: 1.4rem; margin-bottom: -0.35rem; }
+      .teaser-label { font-size: 0.65rem; padding: 0.1rem 0.5rem; gap: 0.15rem; border-width: 1px; }
+      .teaser-label .icon { width: 0.9rem; height: 0.9rem; }
+      .teaser-caption { margin-top: 1.5rem; }
+      .teaser-caption::before { margin-bottom: 1.75rem; }
+    }
+    .teaser-zoom-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 2.2rem;
+      height: 2.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-size: 0.95rem;
+      color: #fff;
+      background-color: #363636;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: zoom-in;
+      transition: opacity 0.25s ease;
+      animation: teaser-pulse 2s ease-out infinite;
+    }
+    /* Round icons beside where the slit meets the hole, on each block. */
+    .teaser-zoom-btn.is-generated { left: 60%; top: 33.5%; }
+    .teaser-zoom-btn.is-reference { left: 86.5%; top: 31.5%; }
+    /* Out of the way while the close-up shows; it keeps the hover so the close-up stays. */
+    .teaser.is-zoomed .teaser-zoom-btn { opacity: 0; animation: none; }
+    @keyframes teaser-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(54, 54, 54, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(54, 54, 54, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(54, 54, 54, 0); }
+    }
+    @media screen and (max-width: 768px) {
+      .teaser-zoom-btn { width: 1.25rem; height: 1.25rem; font-size: 0.55rem; border-width: 1.5px; }
+    }
   </style>
 </head>
 <body>
@@ -532,14 +761,13 @@
               <i class="fas fa-home"></i>
           </span>
         </a>
-        <a class="navbar-item section-link" href="#tldr">TL;DR</a>
         <a class="navbar-item section-link" href="#abstract">Abstract</a>
         <a class="navbar-item section-link" href="#cadtests-demo"><span class="cad-mono">CADTests</span>&nbsp;in Action</a>
         <a class="navbar-item section-link" href="#advantages">Advantages</a>
         <a class="navbar-item section-link" href="#framework">Iterative Refinement</a>
+        <a class="navbar-item section-link" href="#feedback">Test-based Baselines</a>
         <a class="navbar-item section-link" href="#results">Results</a>
         <a class="navbar-item section-link" href="#demo">Demo</a>
-        <a class="navbar-item section-link" href="#bibtex">BibTeX</a>
       </div>
 
       <div class="navbar-item has-dropdown is-hoverable more-projects">
@@ -640,11 +868,11 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="neurips">
     <div class="container is-max-desktop">
       <div class="columns is-centered has-text-centered">
         <div class="column is-four-fifths">
-          <h2 class="title is-3">Accepted at NeurIPS'26 Evaluation Track</h2>
+          <h2 class="title is-3">Accepted at NeurIPS'26 Evaluations &amp; Datasets Track</h2>
           <div class="content has-text-centered">
             <div class="columns is-centered">
               <div class="column is-half">
@@ -673,11 +901,32 @@
       </div>
       <div class="columns is-centered">
         <div class="column is-full-width">
-          <img src="./static/images/teaser.png" alt="CADTestBench teaser" style="width: 100%; display: block;">
-          <p class="has-text-centered" style="margin-top: 1rem;">
-            <span class="cad-mono">CADTests</span> can account for ambiguous design prompts (left) and identify subtle
-            structural errors (right).
+          <p class="teaser-caption has-text-centered">
+            <span class="cad-mono">CADTests</span> can account for <strong>ambiguous design prompts</strong> (left)
+            and identify <strong>subtle structural errors</strong> (right).
           </p>
+          <!-- One label over each half of the teaser. -->
+          <div class="teaser-labels">
+            <span class="teaser-label is-left">
+              <span class="icon"><i class="fas fa-shuffle"></i></span>
+              <span>Ambiguous prompt</span>
+            </span>
+            <span class="teaser-label is-right">
+              <span class="icon"><i class="fas fa-triangle-exclamation"></i></span>
+              <span>Subtle structural error</span>
+            </span>
+          </div>
+          <!-- Hovering (or tapping) the button swaps in the version with the slit zoomed in. -->
+          <div id="teaser" class="teaser">
+            <img src="./static/images/teaser.svg" alt="CADTests on two generated models: one deviates from the reference but passes, one is close to it but fails" class="teaser-img">
+            <img src="./static/images/teaser_zoom.svg" alt="Close-up showing the slit is not cut all the way through" class="teaser-img teaser-zoom" aria-hidden="true">
+            <button type="button" class="teaser-zoom-btn is-generated" aria-label="Zoom in where the slit meets the hole (generated)" aria-pressed="false">
+              <span class="icon is-small"><i class="fas fa-magnifying-glass-plus"></i></span>
+            </button>
+            <button type="button" class="teaser-zoom-btn is-reference" aria-label="Zoom in where the slit meets the hole (reference)" aria-pressed="false">
+              <span class="icon is-small"><i class="fas fa-magnifying-glass-plus"></i></span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -700,7 +949,6 @@
               the input prompt. Using <span class="cad-mono">CADTestBench</span>, we conduct comprehensive benchmarking of recent
               Text-to-CAD methods and further demonstrate that <span class="cad-mono">CADTests</span> can also guide CAD model
               generation, yielding simple baselines that surpass performance of current methods.
-              The <span class="cad-mono">CADTestBench</span> dataset and code are publicly available.
             </p>
           </div>
         </div>
@@ -727,7 +975,13 @@
             </div>
             <div class="column is-7">
               <div id="cadtests-window" class="cadtests-window">
-                <div id="cadtests-list"></div>
+                <div id="cadtests-list">
+                  <p class="cadtests-model-note">The generated B-Rep is loaded as <code>final_result</code>, the object every test inspects.</p>
+                  <p id="cadtests-end-note" class="cadtests-end-note">
+                    More <span class="cad-mono">CADTests</span> are generated but omitted here for clarity.
+                    See the <a href="#demo">demo</a> for the complete <span class="cad-mono">CADTests</span> sets.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -736,7 +990,7 @@
     </div>
   </section>
 
-  <section class="section" id="advantages">
+  <section class="section is-light" id="advantages" style="background-color: rgb(246, 246, 255);">
     <div class="container is-max-desktop">
       <!-- Advantages. -->
       <div class="columns is-centered has-text-centered">
@@ -747,35 +1001,30 @@
       <div class="columns is-multiline is-centered">
         <div class="column is-one-third">
           <div class="advantage-card">
-            <span class="advantage-icon"><i class="fas fa-link-slash"></i></span>
             <h4>Reference-free</h4>
             <p>Assess prompt compliance directly, rather than via alignment with a ground-truth solution.</p>
           </div>
         </div>
         <div class="column is-one-third">
           <div class="advantage-card">
-            <span class="advantage-icon"><i class="fas fa-list-check"></i></span>
             <h4>Explicit verification</h4>
             <p>Every dimension and structural specification is treated as a strict constraint.</p>
           </div>
         </div>
         <div class="column is-one-third">
           <div class="advantage-card">
-            <span class="advantage-icon"><i class="fas fa-magnifying-glass"></i></span>
             <h4>Interpretable</h4>
             <p>Failing tests return explicit log messages describing the cause of failure.</p>
           </div>
         </div>
         <div class="column is-one-third">
           <div class="advantage-card">
-            <span class="advantage-icon"><i class="fas fa-bolt-lightning"></i></span>
             <h4>Efficient</h4>
             <p>Fast and deterministic, avoiding the inference costs of learnable semantic evaluators.</p>
           </div>
         </div>
         <div class="column is-one-third">
           <div class="advantage-card">
-            <span class="advantage-icon"><i class="fas fa-scale-balanced"></i></span>
             <h4>Consistent</h4>
             <p>Handle invalid generations without aggregating scores on method-specific subsets.</p>
           </div>
@@ -791,22 +1040,106 @@
         <div class="container is-max-widescreen">
           <h2 class="title is-3 has-text-centered">Iterative Refinement Framework</h2>
           <div class="framework-stack">
-              <img class="framework-frame" src="./static/images/framework/frame-01.jpg" alt="Framework step 1 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-02.jpg" alt="Framework step 2 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-03.jpg" alt="Framework step 3 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-04.jpg" alt="Framework step 4 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-05.jpg" alt="Framework step 5 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-06.jpg" alt="Framework step 6 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-07.jpg" alt="Framework step 7 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-08.jpg" alt="Framework step 8 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-09.jpg" alt="Framework step 9 of 10">
-              <img class="framework-frame" src="./static/images/framework/frame-10.jpg" alt="Framework step 10 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-01.jpg" alt="Framework step 1 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-02.jpg" alt="Framework step 2 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-03.jpg" alt="Framework step 3 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-04.jpg" alt="Framework step 4 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-05.jpg" alt="Framework step 5 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-06.jpg" alt="Framework step 6 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-07.jpg" alt="Framework step 7 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-08.jpg" alt="Framework step 8 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-09.jpg" alt="Framework step 9 of 10">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/framework/frame-10.jpg" alt="Framework step 10 of 10">
+          </div>
+          <!-- One caption per step; frame_scroller.js shows the one whose frame range holds the current frame. -->
+          <div class="framework-captions">
+            <p class="framework-caption" data-from="1" data-to="1">
+              <span class="framework-step">Step 1</span>
+              Our framework operates on triplets of text prompts, reference CAD programs and the corresponding B-Rep models.
+            </p>
+            <p class="framework-caption" data-from="2" data-to="2">
+              <span class="framework-step">Step 2</span>
+              An LLM planner is conditioned on both the text prompt and the reference solution, and is tasked with
+              generating a set of geometric mutants.
+            </p>
+            <p class="framework-caption" data-from="3" data-to="6">
+              <span class="framework-step">Step 3</span>
+              Each mutant is made of the mutated CAD program and a textual description disambiguating why the mutant
+              fails to satisfy the design intent.
+            </p>
+            <p class="framework-caption" data-from="7" data-to="8">
+              <span class="framework-step">Step 4</span>
+              A separate LLM planner analyses the text prompt only to generate a test suite of initial
+              <span class="cad-mono">CADTests</span>.
+            </p>
+            <p class="framework-caption" data-from="9" data-to="9">
+              <span class="framework-step">Step 5</span>
+              The generated tests are executed on both a passing set of valid CAD models (original B-Rep and augmented
+              variants) and a mutation set composed of mutant CAD models that violate the prompt requirements.
+              The test suite <em>T</em> is executed on all models from both sets, and the resulting diagnostic traces are collected.
+            </p>
+            <p class="framework-caption" data-from="10" data-to="10">
+              <span class="framework-step">Step 6</span>
+              The planner <em>P</em> then analyzes these traces and, following a ReAct-style reasoning loop, produces an
+              updated version of <span class="cad-mono">CADTests</span> by modifying existing tests, introducing new ones,
+              or removing tests that are redundant or incorrect.
+            </p>
           </div>
           <div class="framework-dots">
               <span class="framework-dot"></span>
               <span class="framework-dot"></span>
               <span class="framework-dot"></span>
               <span class="framework-dot"></span>
+              <span class="framework-dot"></span>
+              <span class="framework-dot"></span>
+              <span class="framework-dot"></span>
+              <span class="framework-dot"></span>
+              <span class="framework-dot"></span>
+              <span class="framework-dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CADTests as execution feedback: same pinned frame animation as the framework above. -->
+  <section id="feedback">
+    <div class="framework-track">
+      <div class="framework-stage">
+        <div class="container is-max-widescreen">
+          <h2 class="title is-3 has-text-centered">Test-based Baselines</h2>
+          <p class="framework-intro">
+            <span class="cad-mono">CADTests</span> can also be leveraged as an effective feedback mechanism during generation,
+            introducing test-based baselines that outperform existing Text-to-CAD methods.
+          </p>
+          <div class="framework-stack is-feedback">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/feedback/frame-01.svg" alt="The prompt: a 3D object resembling a thermometer">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/feedback/frame-02.svg" alt="Round 1: the planner's thought and the generated B-Rep, two disconnected solids">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/feedback/frame-03.svg" alt="Round 1: the CADTest fails, expected 1 solid, got 2">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/feedback/frame-04.svg" alt="Round 2: the planner reasons about the failure and moves the stem into the bulb">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/feedback/frame-05.svg" alt="Round 2: the generated B-Rep, where the stem now overlaps the bulb">
+              <img class="framework-frame" loading="lazy" decoding="async" src="./static/images/feedback/frame-06.svg" alt="Round 2: the CADTest passes">
+          </div>
+          <div class="framework-captions">
+            <p class="framework-caption" data-from="1" data-to="2">
+              <span class="framework-step">Step 1</span>
+              The planner is conditioned to produce not only the CAD program but also a set of
+              <span class="cad-mono">CADTests</span> used to evaluate it.
+            </p>
+            <p class="framework-caption" data-from="3" data-to="3">
+              <span class="framework-step">Step 2</span>
+              The generated code and tests are executed within a ReAct loop, where execution feedback is returned to the planner.
+            </p>
+            <p class="framework-caption" data-from="4" data-to="4">
+              <span class="framework-step">Step 3</span>
+              Execution feedback from the CAD kernel is used to iteratively refine both the CAD program and the associated tests.
+            </p>
+            <p class="framework-caption" data-from="5" data-to="6">
+              <span class="framework-step">Step 4</span>
+              In this example, the planner uses the execution feedback to adjust the design so that the stem and bulb overlap.
+            </p>
+          </div>
+          <div class="framework-dots">
               <span class="framework-dot"></span>
               <span class="framework-dot"></span>
               <span class="framework-dot"></span>
@@ -851,7 +1184,7 @@
                 <tr><td>Skilled</td><td><code>GPT-5.2</code></td><td>0.190</td><td>0.688</td><td>0.430</td><td class="results-split">0.180</td><td>0.766</td><td>0.600</td></tr>
                 <tr><td>ReAct</td><td><code>DeepSeek-V3</code></td><td>0.035</td><td>0.752</td><td>0.370</td><td class="results-split">0.005</td><td>0.821</td><td>0.390</td></tr>
                 <tr><td>ReAct</td><td><code>Qwen3-Coder-480B</code></td><td>0.025</td><td>0.793</td><td>0.425</td><td class="results-split">0.010</td><td>0.881</td><td>0.605</td></tr>
-                <tr><td>ReAct</td><td><code>GPT-5.2</code></td><td>0.000</td><td>0.835</td><td>0.480</td><td class="results-split">0.005</td><td>0.916</td><td>0.695</td></tr>
+                <tr><td>ReAct <a class="demo-badge" href="#demo" title="Open this run in the interactive demo">Demo</a></td><td><code>GPT-5.2</code></td><td>0.000</td><td>0.835</td><td>0.480</td><td class="results-split">0.005</td><td>0.916</td><td>0.695</td></tr>
                 <tr><td>ReAct + Image</td><td><code>GPT-5.2</code></td><td>0.025</td><td>0.822</td><td>0.485</td><td class="results-split">0.005</td><td>0.916</td><td>0.695</td></tr>
                 <tr><td>10-shots</td><td><code>Claude-4.6-Sonnet</code></td><td>0.155</td><td>0.744</td><td>0.510</td><td class="results-split">0.115</td><td>0.830</td><td>0.640</td></tr>
                 <tr><td>Skilled</td><td><code>Claude-4.6-Sonnet</code></td><td>0.185</td><td>0.727</td><td>0.505</td><td class="results-split">0.130</td><td>0.810</td><td>0.640</td></tr>
@@ -859,7 +1192,7 @@
                 <tr class="results-group"><td colspan="8">Test-based Baselines</td></tr>
                 <tr class="is-ours"><td><span class="cad-mono">CADTests</span></td><td><code>GPT-5.2</code></td><td>0.020</td><td>0.824</td><td>0.500</td><td class="results-split">0.015</td><td>0.925</td><td>0.720</td></tr>
                 <tr class="is-ours"><td><span class="cad-mono">CADTests</span> + Log</td><td><code>GPT-5.2</code></td><td>0.015</td><td>0.852</td><td>0.515</td><td class="results-split">0.020</td><td>0.922</td><td>0.700</td></tr>
-                <tr class="is-ours"><td><span class="cad-mono">CADTests</span></td><td><code>Claude-4.6-Sonnet</code></td><td>0.005</td><td>0.882</td><td>0.590</td><td class="results-split">0.000</td><td>0.953</td><td>0.765</td></tr>
+                <tr class="is-ours"><td><span class="cad-mono">CADTests</span> <a class="demo-badge" href="#demo" title="Open this run in the interactive demo">Demo</a></td><td><code>Claude-4.6-Sonnet</code></td><td>0.005</td><td>0.882</td><td>0.590</td><td class="results-split">0.000</td><td>0.953</td><td>0.765</td></tr>
                 <tr class="is-ours"><td><span class="cad-mono">CADTests</span> + Log</td><td><code>Claude-4.6-Sonnet</code></td><td>0.000</td><td><strong>0.897</strong></td><td><strong>0.625</strong></td><td class="results-split">0.000</td><td><strong>0.962</strong></td><td><strong>0.810</strong></td></tr>
           </tbody>
         </table>
@@ -872,12 +1205,29 @@
     <div class="container is-max-widescreen">
       <h2 class="title is-3 has-text-centered">Interactive Demo</h2>
       <p class="demo-caption">
-        Browse <span class="cad-mono">CADTestBench</span> samples with their generated models, code and <span class="cad-mono">CADTests</span>.
-        It opens on the <span class="cad-mono">CADTests</span> Claude-4.6-Sonnet run; pick another preloaded experiment and press <strong>Load</strong> to switch.
+        Explore the <span class="cad-mono">CADTestBench</span> Viewer directly in your browser. It comes preloaded with the two
+        settings marked <span class="demo-badge">Demo</span> in the <a href="#results">results table</a>, each on both the abstract and detailed splits:
       </p>
+      <ul class="demo-runs">
+        <li><span class="cad-mono">CADTests</span> &middot; <code>Claude-4.6-Sonnet</code></li>
+        <li>ReAct &middot; <code>GPT-5.2</code></li>
+      </ul>
       <div class="demo-frame">
-        <iframe src="https://cadtestbench-viewer.vercel.app/" title="CADTestBench Viewer" loading="lazy"
+        <!-- demo_embed.js sets src on desktop only, so phones never load the viewer. -->
+        <iframe data-src="https://cadtestbench-viewer.vercel.app/" title="CADTestBench Viewer" loading="lazy"
                 allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <div class="demo-mobile">
+        <img src="./static/images/viewer_preview.webp" alt="Screenshot of the CADTestBench Viewer" loading="lazy">
+        <p>
+          <span class="icon"><i class="fas fa-desktop"></i></span>
+          The interactive viewer is built for larger screens. Open this page on a desktop to explore it.
+        </p>
+        <a href="https://cadtestbench-viewer.vercel.app/" target="_blank" rel="noopener"
+           class="external-link button is-normal is-rounded is-dark">
+          <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
+          <span>Open anyway</span>
+        </a>
       </div>
       <div class="has-text-centered demo-open">
         <a href="https://cadtestbench-viewer.vercel.app/" target="_blank" rel="noopener"
