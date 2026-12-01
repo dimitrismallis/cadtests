@@ -186,19 +186,35 @@
       font-size: 0.95rem;
       color: #4a4a4a;
     }
-    .cadtests-model-note {
-      text-align: left;
-      font-size: 0.85rem;
-      color: #4a4a4a;
+    /* Setup block above the tests: how final_result is built. */
+    .cadtests-setup {
+      border: 1px dashed #b5b5c8;
+      border-radius: 8px;
+      background-color: #f7f7fb;
       margin-bottom: 1rem;
+      overflow: hidden;
     }
-    .cadtests-model-note code {
-      font-size: 0.85rem;
+    .cadtests-setup-header {
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
       color: #363636;
-      background-color: #f0f0f5;
-      padding: 0.1em 0.35em;
-      border-radius: 4px;
+      border-bottom: 1px dashed #b5b5c8;
     }
+    .cadtests-setup-header span {
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: #7a7a7a;
+      margin-left: 0.4rem;
+    }
+    .cadtests-setup pre {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      font-size: 0.78rem;
+      background-color: transparent;
+      overflow: auto;
+    }
+    .cadtests-setup pre code.hljs { padding: 0; background: transparent; }
     .cadtests-counter {
       text-align: center;
       font-size: 0.9rem;
@@ -1003,7 +1019,15 @@
             <div class="column is-7">
               <div id="cadtests-window" class="cadtests-window">
                 <div id="cadtests-list">
-                  <p class="cadtests-model-note">The generated B-Rep is loaded as <code>final_result</code>, the object every test inspects.</p>
+                  <div class="cadtests-setup">
+                    <div class="cadtests-setup-header">Setup <span>runs once, before the tests</span></div>
+                    <pre><code class="language-python">import cadquery as cq
+
+# Load the generated B-Rep
+final_result = cq.importers.importStep(
+    "generated.step")
+# Every test below inspects final_result</code></pre>
+                  </div>
                   <p id="cadtests-end-note" class="cadtests-end-note">
                     More <span class="cad-mono">CADTests</span> are generated but omitted here for clarity.
                     See the <a href="#demo">demo</a> for the complete <span class="cad-mono">CADTests</span> sets.

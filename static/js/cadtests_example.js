@@ -1,87 +1,94 @@
 // Example shown in the "CADTests in action" section.
-// Source: CADTests_Claude-4.6-Sonnet_Abstract/samples/00682075/summary.json
+// Source: samples/00001817/summary.json (7 of 15 tests shown).
+// The prompt drops the dataset's leading "Write Python code using CADQuery to".
 // Each test: title, type (assertion type), passed, log (pass or failure message), code.
 window.CADTESTS_EXAMPLE = {
-  prompt: "Create a 3D object that resembles a three step pedestal. First, you can create a side profile of the pedestal. " +
-    "You can do it by creating three rectangles joined to each other. First draw a big rectangle that will represent the base level. " +
-    "On top of this draw a smaller rectangle that represents the second step. On top of this second rectangle draw a third, " +
-    "even smaller rectangle, that represents the third step. Make sure the three rectangles are connected and form a closed shape. " +
-    "Extrude this profile to get a 3D model of the three step pedestal.",
+  prompt: "Create a table with four legs. First, create a rectangle, and then create four long extruded squares that link to the bottom of each corner of the rectangle.",
   // Generated model (binary STL), embedded so the viewer also works when index.html is opened from disk.
-  // Source file: static/models/00682075_generated.stl
-  modelData: "U1RMIEV4cG9ydGVkIGJ5IE9wZW4gQ0FTQ0FERSBUZWNobm9sb2d5IFtkZXYub3BlbmNhc2NhZGUub3JnXQAAAAAAAAAAAAAAAAAAAAAAAAAsAAAAAAAAgAAAAAAAAIC/AAA0QgAAAAAAAAAAAAA0wgAAtMIAAAAAAAA0wgAAAAAAAAAAAAAAAAAAAAAAgAAAgL8AADRCAAAAAAAAAAAAADRCAAC0wgAAAAAAADTCAAC0wgAAAAAAAAAAgD8AAAAAAAAAAAAANEIAAAAAAACgQQAANEIAALTCAAAAAAAANEIAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAA0QgAAAAAAAKBBAAA0QgAAtMIAAKBBAAA0QgAAtMIAAAAAAAAAAACAAAAAAAAAgD8AAPBBAAAAAAAAoEEAADRCAAC0wgAAoEEAADRCAAAAAAAAoEEAAAAAAAAAAAAAAACAPwAA8EEAAAAAAACgQQAA8EEAALTCAACgQQAANEIAALTCAACgQQAAAACAPwAAAAAAAAAAAADwQQAAAAAAACBCAADwQQAAtMIAAKBBAADwQQAAAAAAAKBBAAAAAIA/AAAAAAAAAAAAAPBBAAAAAAAAIEIAAPBBAAC0wgAAIEIAAPBBAAC0wgAAoEEAAAAAAIAAAAAAAACAPwAAcEEAAAAAAAAgQgAA8EEAALTCAAAgQgAA8EEAAAAAAAAgQgAAAAAAAAAAAAAAAIA/AABwQQAAAAAAACBCAABwQQAAtMIAACBCAADwQQAAtMIAACBCAAAAAIA/AAAAAAAAAAAAAHBBAAAAAAAAcEIAAHBBAAC0wgAAIEIAAHBBAAAAAAAAIEIAAAAAgD8AAAAAAAAAAAAAcEEAAAAAAABwQgAAcEEAALTCAABwQgAAcEEAALTCAAAgQgAAAAAAAAAAAAAAAIA/AABwQQAAAAAAAHBCAABwwQAAtMIAAHBCAABwQQAAtMIAAHBCAAAAAACAAAAAAAAAgD8AAHDBAAAAAAAAcEIAAHDBAAC0wgAAcEIAAHBBAAAAAAAAcEIAAAAAgL8AAAAAAAAAAAAAcMEAAAAAAAAgQgAAcMEAALTCAABwQgAAcMEAAAAAAABwQgAAAACAvwAAAAAAAAAAAABwwQAAAAAAACBCAABwwQAAtMIAACBCAABwwQAAtMIAAHBCAAAAAACAAAAAAAAAgD8AAPDBAAAAAAAAIEIAAHDBAAC0wgAAIEIAAHDBAAAAAAAAIEIAAAAAAAAAAAAAAACAPwAA8MEAAAAAAAAgQgAA8MEAALTCAAAgQgAAcMEAALTCAAAgQgAAAACAvwAAAAAAAAAAAADwwQAAAAAAAKBBAADwwQAAtMIAACBCAADwwQAAAAAAACBCAAAAAIC/AAAAAAAAAAAAAPDBAAAAAAAAoEEAAPDBAAC0wgAAoEEAAPDBAAC0wgAAIEIAAAAAAIAAAAAAAACAPwAANMIAAAAAAACgQQAA8MEAALTCAACgQQAA8MEAAAAAAACgQQAAAAAAAAAAAAAAAIA/AAA0wgAAAAAAAKBBAAA0wgAAtMIAAKBBAADwwQAAtMIAAKBBAAAAAIC/AAAAAAAAAAAAADTCAAAAAAAAAAAAADTCAAC0wgAAoEEAADTCAAAAAAAAoEEAAAAAgL8AAAAAAAAAAAAANMIAAAAAAAAAAAAANMIAALTCAAAAAAAANMIAALTCAACgQQAAAAAAAAAAgD8AAAAAAADwwQAAAAAAAKBBAADwwQAAAAAAACBCAABwwQAAAAAAACBCAAAAAAAAAACAPwAAAAAAAHBBAAAAAAAAcEIAAHDBAAAAAAAAIEIAAHDBAAAAAAAAcEIAAAAAAAAAAIA/AAAAAAAANMIAAAAAAAAAAAAANMIAAAAAAACgQQAA8MEAAAAAAACgQQAAAAAAAAAAgD8AAACAAABwQQAAAAAAACBCAABwwQAAAAAAACBCAABwQQAAAAAAAHBCAAAAAAAAAACAPwAAAIAAAPBBAAAAAAAAoEEAAHBBAAAAAAAAIEIAAPBBAAAAAAAAIEIAAAAAAAAAAIA/AAAAAAAA8EEAAAAAAACgQQAA8MEAAAAAAACgQQAAcMEAAAAAAAAgQgAAAAAAAAAAgD8AAAAAAADwQQAAAAAAAKBBAABwwQAAAAAAACBCAABwQQAAAAAAACBCAAAAAAAAAACAPwAAAIAAADRCAAAAAAAAAAAAAPBBAAAAAAAAoEEAADRCAAAAAAAAoEEAAAAAAAAAAIA/AAAAAAAANEIAAAAAAAAAAAAANMIAAAAAAAAAAAAA8MEAAAAAAACgQQAAAAAAAAAAgD8AAAAAAAA0QgAAAAAAAAAAAADwwQAAAAAAAKBBAADwQQAAAAAAAKBBAAAAAAAAAACAvwAAAAAAAPDBAAC0wgAAoEEAAHDBAAC0wgAAIEIAAPDBAAC0wgAAIEIAAAAAAIAAAIC/AAAAAAAAcEEAALTCAABwQgAAcMEAALTCAABwQgAAcMEAALTCAAAgQgAAAAAAAAAAgL8AAAAAAAA0wgAAtMIAAAAAAADwwQAAtMIAAKBBAAA0wgAAtMIAAKBBAAAAAAAAAACAvwAAAAAAAHBBAAC0wgAAIEIAAHBBAAC0wgAAcEIAAHDBAAC0wgAAIEIAAAAAAAAAAIC/AAAAAAAA8EEAALTCAACgQQAA8EEAALTCAAAgQgAAcEEAALTCAAAgQgAAAAAAAAAAgL8AAAAAAADwQQAAtMIAAKBBAABwwQAAtMIAACBCAADwwQAAtMIAAKBBAAAAAAAAAACAvwAAAAAAAPBBAAC0wgAAoEEAAHBBAAC0wgAAIEIAAHDBAAC0wgAAIEIAAAAAAAAAAIC/AAAAAAAANEIAALTCAAAAAAAANEIAALTCAACgQQAA8EEAALTCAACgQQAAAAAAAAAAgL8AAAAAAAA0QgAAtMIAAAAAAADwwQAAtMIAAKBBAAA0wgAAtMIAAAAAAAAAAAAAAACAvwAAAAAAADRCAAC0wgAAAAAAAPBBAAC0wgAAoEEAAPDBAAC0wgAAoEEAAA==",
+  // Source file: static/models/00001817_generated.stl
+  modelData: "U1RMIEV4cG9ydGVkIGJ5IE9wZW4gQ0FTQ0FERSBUZWNobm9sb2d5IFtkZXYub3BlbmNhc2NhZGUub3JnXQAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAACAvwAAAAAAAAAAAABwwgAA8EEAAKDAAABwwgAAIEIAAILCAABwwgAA8EEAAILCAAAAAIC/AAAAAAAAAIAAAHDCAAAgQgAAoEAAAHDCAAAgQgAAgsIAAHDCAADwQQAAoMAAAAAAgL8AAAAAAAAAgAAAcMIAAPDBAACgwAAAcMIAAPDBAACCwgAAcMIAACDCAACCwgAAAACAvwAAAAAAAAAAAABwwgAAIMIAAKBAAABwwgAA8EEAAKDAAABwwgAA8MEAAKDAAAAAAIC/AAAAAAAAAAAAAHDCAAAgwgAAoEAAAHDCAADwwQAAoMAAAHDCAAAgwgAAgsIAAAAAgL8AAAAAAAAAAAAAcMIAACDCAACgQAAAcMIAACBCAACgQAAAcMIAAPBBAACgwAAAAAAAAAAAgL8AAACAAABIwgAAIMIAAKDAAABwwgAAIMIAAILCAABIwgAAIMIAAILCAAAAAAAAAACAvwAAAAAAAHDCAAAgwgAAoEAAAHDCAAAgwgAAgsIAAEjCAAAgwgAAoMAAAAAAAAAAAIC/AAAAAAAASEIAACDCAACgwAAASEIAACDCAACCwgAAcEIAACDCAACCwgAAAAAAAAAAgL8AAAAAAABIQgAAIMIAAKDAAABwwgAAIMIAAKBAAABIwgAAIMIAAKDAAAAAAAAAAACAvwAAAIAAAHBCAAAgwgAAoEAAAEhCAAAgwgAAoMAAAHBCAAAgwgAAgsIAAAAAAIAAAIC/AAAAAAAAcEIAACDCAACgQAAAcMIAACDCAACgQAAASEIAACDCAACgwAAAAAAAgAAAAAAAAIC/AABIwgAA8EEAAKDAAABwwgAA8MEAAKDAAABwwgAA8EEAAKDAAAAAAAAAAAAAgAAAgL8AAEjCAADwQQAAoMAAAEjCAADwwQAAoMAAAHDCAADwwQAAoMAAAAAAAAAAAAAAAACAvwAASEIAACDCAACgwAAASMIAACDCAACgwAAASMIAAPDBAACgwAAAAAAAgAAAAIAAAIC/AABIQgAA8MEAAKDAAABIQgAAIMIAAKDAAABIwgAA8MEAAKDAAAAAAAAAAAAAAAAAgL8AAEhCAADwwQAAoMAAAEjCAADwwQAAoMAAAEjCAADwQQAAoMAAAAAAAAAAAAAAAACAvwAASEIAAPBBAACgwAAASMIAAPBBAACgwAAASMIAACBCAACgwAAAAAAAgAAAAIAAAIC/AABIQgAA8EEAAKDAAABIQgAA8MEAAKDAAABIwgAA8EEAAKDAAAAAAACAAAAAgAAAgL8AAEhCAAAgQgAAoMAAAEhCAADwQQAAoMAAAEjCAAAgQgAAoMAAAAAAAAAAAACAAACAvwAAcEIAAPBBAACgwAAAcEIAAPDBAACgwAAASEIAAPDBAACgwAAAAAAAgAAAAAAAAIC/AABwQgAA8EEAAKDAAABIQgAA8MEAAKDAAABIQgAA8EEAAKDAAAAAAAAAAACAvwAAAIAAAEjCAADwQQAAoMAAAHDCAADwQQAAgsIAAEjCAADwQQAAgsIAAAAAAIAAAIC/AAAAAAAASMIAAPBBAACgwAAAcMIAAPBBAACgwAAAcMIAAPBBAACCwgAAAAAAgAAAAAAAAIC/AABIwgAAIEIAAILCAABwwgAA8EEAAILCAABwwgAAIEIAAILCAAAAAAAAAAAAgAAAgL8AAEjCAAAgQgAAgsIAAEjCAADwQQAAgsIAAHDCAADwQQAAgsIAAAAAAAAAAIA/AAAAAAAASMIAACBCAACgwAAASMIAACBCAACCwgAAcMIAACBCAACCwgAAAAAAAAAAgD8AAAAAAABwwgAAIEIAAKBAAABIwgAAIEIAAKDAAABwwgAAIEIAAILCAAAAAAAAAACAPwAAAAAAAEhCAAAgQgAAoMAAAHBCAAAgQgAAgsIAAEhCAAAgQgAAgsIAAAAAAAAAAIA/AAAAAAAASEIAACBCAACgwAAASMIAACBCAACgwAAAcMIAACBCAACgQAAAAAAAAAAAgD8AAAAAAABwQgAAIEIAAKBAAABwQgAAIEIAAILCAABIQgAAIEIAAKDAAAAAAAAAAACAPwAAAAAAAHBCAAAgQgAAoEAAAEhCAAAgQgAAoMAAAHDCAAAgQgAAoEAAAAAAAAAAAAAAAACAPwAAcEIAACBCAACgQAAAcMIAACBCAACgQAAAcMIAACDCAACgQAAAAAAAAAAAAAAAAIA/AABwQgAAIEIAAKBAAABwwgAAIMIAAKBAAABwQgAAIMIAAKBAAAAAAIA/AAAAAAAAAAAAAHBCAADwQQAAoMAAAHBCAADwQQAAgsIAAHBCAAAgQgAAgsIAAAAAgD8AAAAAAAAAAAAAcEIAACBCAACgQAAAcEIAAPBBAACgwAAAcEIAACBCAACCwgAAAACAPwAAAAAAAAAAAABwQgAA8MEAAKDAAABwQgAAIMIAAILCAABwQgAA8MEAAILCAAAAAIA/AAAAAAAAAAAAAHBCAAAgwgAAoEAAAHBCAADwwQAAoMAAAHBCAADwQQAAoMAAAAAAgD8AAAAAAAAAAAAAcEIAACDCAACgQAAAcEIAACDCAACCwgAAcEIAAPDBAACgwAAAAACAPwAAAIAAAAAAAABwQgAAIMIAAKBAAABwQgAA8EEAAKDAAABwQgAAIEIAAKBAAAAAAACAAAAAAAAAgL8AAHBCAADwwQAAgsIAAEhCAAAgwgAAgsIAAEhCAADwwQAAgsIAAAAAAAAAAACAAACAvwAAcEIAAPDBAACCwgAAcEIAACDCAACCwgAASEIAACDCAACCwgAAAACAvwAAAAAAAAAAAABIQgAAIMIAAKDAAABIQgAA8MEAAILCAABIQgAAIMIAAILCAAAAAIC/AAAAAAAAAAAAAEhCAAAgwgAAoMAAAEhCAADwwQAAoMAAAEhCAADwwQAAgsIAAAAAAAAAAIA/AAAAAAAASMIAAPDBAACgwAAASMIAAPDBAACCwgAAcMIAAPDBAACCwgAAAAAAAAAAgD8AAAAAAABIwgAA8MEAAKDAAABwwgAA8MEAAILCAABwwgAA8MEAAKDAAAAAAACAAAAAAAAAgL8AAEjCAADwwQAAgsIAAHDCAAAgwgAAgsIAAHDCAADwwQAAgsIAAAAAAAAAAACAAACAvwAASMIAAPDBAACCwgAASMIAACDCAACCwgAAcMIAACDCAACCwgAAAACAvwAAAAAAAAAAAABIQgAA8EEAAKDAAABIQgAAIEIAAILCAABIQgAA8EEAAILCAAAAAIC/AAAAAAAAAAAAAEhCAADwQQAAoMAAAEhCAAAgQgAAoMAAAEhCAAAgQgAAgsIAAAAAAAAAAIC/AAAAgAAAcEIAAPBBAACgwAAASEIAAPBBAACCwgAAcEIAAPBBAACCwgAAAAAAgAAAgL8AAAAAAABwQgAA8EEAAKDAAABIQgAA8EEAAKDAAABIQgAA8EEAAILCAAAAAAAAAACAPwAAAAAAAHBCAADwwQAAoMAAAHBCAADwwQAAgsIAAEhCAADwwQAAgsIAAAAAAAAAAIA/AAAAAAAAcEIAAPDBAACgwAAASEIAAPDBAACCwgAASEIAAPDBAACgwAAAAACAPwAAAAAAAAAAAABIwgAAIMIAAKDAAABIwgAAIMIAAILCAABIwgAA8MEAAILCAAAAAIA/AAAAgAAAAAAAAEjCAAAgwgAAoMAAAEjCAADwwQAAgsIAAEjCAADwwQAAoMAAAAAAgD8AAAAAAAAAAAAASMIAAPBBAACgwAAASMIAAPBBAACCwgAASMIAACBCAACCwgAAAACAPwAAAIAAAAAAAABIwgAA8EEAAKDAAABIwgAAIEIAAILCAABIwgAAIEIAAKDAAAAAAACAAAAAAAAAgL8AAHBCAAAgQgAAgsIAAEhCAADwQQAAgsIAAEhCAAAgQgAAgsIAAAAAAAAAAACAAACAvwAAcEIAACBCAACCwgAAcEIAAPBBAACCwgAASEIAAPBBAACCwgAA",
   tests: [
     {
-      title: "Verifies the model is a single solid",
+      title: "Verifies the model consists of exactly 1 unified solid (tabletop + 4 fused legs)",
       type: "solid_shell_validity",
       passed: true,
-      log: "Solid count is 1, matches expected 1 for a single pedestal",
+      log: "Solid count is 1, consistent with a unified table solid",
       code:
 `solid_count = final_result.solids().size()
-check(
-    solid_count == 1,
-    f'Solid count is {solid_count}, matches expected 1 for a single pedestal',
-    f'Three-step pedestal must be a single solid, found {solid_count} solids',
-)`
+check(solid_count == 1, f'Solid count is {solid_count}, consistent with a unified table solid', f'Table should be 1 unified solid, found {solid_count}')`
     },
     {
-      title: "Verifies the model has exactly 10 planar faces (consistent with a 3-step staircase extrusion)",
-      type: "topology_checks",
-      passed: false,
-      log: "Three-step extruded pedestal should have 10 planar faces, found 14",
-      code:
-`planar_face_count = final_result.faces('%Plane').size()
-check(
-    planar_face_count == 10,
-    f'Planar face count is {planar_face_count}, matches expected 10 for a 3-step extruded pedestal',
-    f'Three-step extruded pedestal should have 10 planar faces, found {planar_face_count}',
-)`
-    },
-    {
-      title: "Verifies the model has no circular/curved edges",
+      title: "Verifies all faces in the model are planar (table top and legs are all box-like shapes)",
       type: "geometry_types",
       passed: true,
-      log: "Circular edge count is 0, confirming no curves (all rectangular geometry)",
+      log: "All 18 faces are planar, consistent with a box-like table and square legs",
       code:
-`circular_edge_count = final_result.edges('%Circle').size()
-check(
-    circular_edge_count == 0,
-    f'Circular edge count is {circular_edge_count}, confirming no curves (all rectangular geometry)',
-    f'Three-step pedestal from rectangles should have 0 circular edges, found {circular_edge_count}',
-)`
+`total_faces = final_result.faces().size()
+planar_faces = final_result.faces('%Plane').size()
+check(planar_faces == total_faces, f'All {planar_faces} faces are planar, consistent with a box-like table and square legs', f'All faces should be planar for a table made of rectangles/squares, found {planar_faces} planar out of {total_faces} total')`
     },
     {
-      title: "Verifies the fill ratio is consistent with a 3-step staircase (between 0.3 and 0.85)",
-      type: "volumetric_checks",
+      title: "Verifies the model has no circular edges (consistent with a fully prismatic table)",
+      type: "geometry_types",
       passed: true,
-      log: "Fill ratio is 0.6667, within expected range (0.3-0.95) for a 3-step pedestal",
+      log: "Model has 0 circular edges, confirming purely rectangular geometry",
       code:
-`bbox = final_result.val().BoundingBox()
-bbox_volume = bbox.xlen * bbox.ylen * bbox.zlen
-actual_volume = final_result.val().Volume()
-fill_ratio = actual_volume / bbox_volume
-check(
-    0.3 < fill_ratio < 0.95,
-    f'Fill ratio is {fill_ratio:.4f}, within expected range (0.3-0.95) for a 3-step pedestal',
-    f'Three-step pedestal fill ratio should be between 0.3 and 0.95, got {fill_ratio:.4f}',
-)`
+`circular_edges = final_result.edges('%Circle').size()
+check(circular_edges == 0, f'Model has {circular_edges} circular edges, confirming purely rectangular geometry', f'Table should have no circular edges, found {circular_edges}')`
     },
     {
-      title: "Verifies the model has a uniform depth (extrusion depth equals one bounding box dimension)",
+      title: "Verifies the total face count is exactly 18, matching a rectangular tabletop fused with four square-leg prisms at corners",
+      type: "topology_checks",
+      passed: true,
+      log: "Model has 18 faces, matching the expected 18 for a tabletop fused with 4 corner legs",
+      code:
+`total_faces = final_result.faces().size()
+check(total_faces == 18, f'Model has {total_faces} faces, matching the expected 18 for a tabletop fused with 4 corner legs', f'Table (top + 4 corner legs, fused) should have exactly 18 faces, found {total_faces}')`
+    },
+    {
+      title: "Verifies the total vertex count is exactly 32, matching a tabletop fused with four square-leg prisms at corners",
+      type: "topology_checks",
+      passed: true,
+      log: "Model has 32 vertices, matching expected 32 for a tabletop fused with 4 corner legs",
+      code:
+`total_vertices = final_result.vertices().size()
+check(total_vertices == 32, f'Model has {total_vertices} vertices, matching expected 32 for a tabletop fused with 4 corner legs', f'Table (top + 4 corner legs, fused) should have exactly 32 vertices, found {total_vertices}')`
+    },
+    {
+      title: "Verifies the bounding box aspect ratio (largest/smallest) is in a reasonable range for a table with long legs but not pathologically extreme",
       type: "dimensions_ratios",
       passed: true,
-      log: "Smallest dimension is 60.000, model is non-degenerate in all 3 axes (extrusion is valid)",
+      log: "Bounding box aspect ratio (largest/smallest) is 1.714, within reasonable bounds for a table with long legs",
       code:
 `bbox = final_result.val().BoundingBox()
 dims = sorted([bbox.xlen, bbox.ylen, bbox.zlen])
-# For an extruded staircase: one dimension is the extrusion depth (uniform, not stepped)
-# The profile spans two axes; the extrusion is along the third
-# We check that the model is non-degenerate in all three axes
-check(
-    dims[0] > dims[2] * 0.01,
-    f'Smallest dimension is {dims[0]:.3f}, model is non-degenerate in all 3 axes (extrusion is valid)',
-    f'Model should be 3D with non-negligible depth in all axes, smallest dim={dims[0]:.3f} vs largest={dims[2]:.3f}',
-)`
+aspect_ratio = dims[2] / dims[0]
+check(aspect_ratio > 1.5 and aspect_ratio < 20.0, f'Bounding box aspect ratio (largest/smallest) is {aspect_ratio:.3f}, within reasonable bounds for a table with long legs', f'Table with long legs should have aspect ratio between 1.5 and 20.0, found {aspect_ratio:.3f}')`
+    },
+    {
+      title: "Verifies that the 4 smallest faces (leg bottoms) have a square aspect ratio, confirming legs are extruded squares not rectangles",
+      type: "dimensions_ratios",
+      passed: true,
+      log: "Smallest leg bottom face aspect ratio is 1.000, confirming leg cross-sections are square (ratio close to 1.0)",
+      code:
+`all_faces = final_result.faces().vals()
+face_areas = [(f.Area(), f) for f in all_faces]
+face_areas_sorted = sorted(face_areas, key=lambda x: x[0])
+# The 4 smallest faces should be the leg bottoms (square cross-sections)
+leg_bottom_faces = [f for _, f in face_areas_sorted[:4]]
+leg_aspect_ratios = []
+for face in leg_bottom_faces:
+    fb = face.BoundingBox()
+    face_dims = sorted([fb.xlen, fb.ylen, fb.zlen])
+    # The two non-degenerate dims of the face define its shape
+    nonzero_dims = [d for d in face_dims if d > max(face_dims) * 0.01]
+    if len(nonzero_dims) >= 2:
+        ratio = nonzero_dims[0] / nonzero_dims[-1]
+    else:
+        ratio = 1.0
+    leg_aspect_ratios.append(ratio)
+min_ratio = min(leg_aspect_ratios)
+check(min_ratio > 0.75, f'Smallest leg bottom face aspect ratio is {min_ratio:.3f}, confirming leg cross-sections are square (ratio close to 1.0)', f'Leg bottom faces should be square (aspect ratio > 0.75), but found minimum ratio {min_ratio:.3f} — legs appear to be rectangular, not square')`
     },
   ],
 };
